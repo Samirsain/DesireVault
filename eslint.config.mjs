@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Astryx theme artifacts and static AST descriptors:
+    "src/themes/**/*.d.ts",
+    "src/themes/**/*.js",
+    "src/themes/**/*.doc.mjs",
   ]),
 ]);
 

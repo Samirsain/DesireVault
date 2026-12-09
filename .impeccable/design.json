@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: DesireVault",
+  "extensions": {
+    "colorMeta": {
+      "board": { "role": "primary", "displayName": "Box Board", "canonical": "color-mix(in oklab, var(--brand-primary, #9E2248) 82%, #12030a)", "tonalRamp": ["oklch(15% 0.05 7)", "oklch(25% 0.09 7)", "oklch(33% 0.12 7)", "oklch(40.7% 0.138 7.4)", "oklch(52% 0.13 7)", "oklch(65% 0.10 7)", "oklch(80% 0.06 7)", "oklch(95% 0.015 7)"] },
+      "board-deep": { "role": "primary", "displayName": "Deep Board", "canonical": "color-mix(in oklab, var(--brand-primary, #9E2248) 55%, #12030a)", "tonalRamp": ["oklch(15% 0.05 5)", "oklch(22% 0.08 5)", "oklch(31.8% 0.104 5.1)", "oklch(42% 0.11 5)", "oklch(55% 0.10 5)", "oklch(68% 0.08 5)", "oklch(82% 0.05 5)", "oklch(95% 0.012 5)"] },
+      "foil": { "role": "secondary", "displayName": "Rose-Brass Foil", "canonical": "#D4B08C", "tonalRamp": ["oklch(15% 0.02 67)", "oklch(28% 0.04 67)", "oklch(42% 0.055 67)", "oklch(55% 0.064 67)", "oklch(67% 0.066 67)", "oklch(78% 0.064 66.7)", "oklch(88% 0.04 67)", "oklch(95% 0.015 67)"] },
+      "dip": { "role": "tertiary", "displayName": "Dipped Accent", "canonical": "color-mix(in oklab, var(--brand-accent, #C83A65) 78%, #0d0207)", "tonalRamp": ["oklch(15% 0.05 6)", "oklch(25% 0.09 6)", "oklch(36% 0.13 6)", "oklch(47.1% 0.147 6.2)", "oklch(58% 0.14 6)", "oklch(70% 0.10 6)", "oklch(83% 0.06 6)", "oklch(95% 0.015 6)"] },
+      "satin": { "role": "neutral", "displayName": "Satin Lining", "canonical": "color-mix(in oklab, var(--brand-primary, #9E2248) 30%, #0d0207)", "tonalRamp": ["oklch(15% 0.045 1)", "oklch(22.2% 0.069 1.2)", "oklch(32% 0.08 1)", "oklch(44% 0.08 1)", "oklch(56% 0.07 1)", "oklch(69% 0.05 1)", "oklch(82% 0.03 1)", "oklch(95% 0.01 1)"] },
+      "ink": { "role": "neutral", "displayName": "Ink Well", "canonical": "color-mix(in oklab, var(--brand-primary, #9E2248) 25%, #0d0207)", "tonalRamp": ["oklch(15% 0.045 1)", "oklch(20.3% 0.063 1)", "oklch(30% 0.075 1)", "oklch(42% 0.075 1)", "oklch(55% 0.065 1)", "oklch(68% 0.05 1)", "oklch(82% 0.03 1)", "oklch(95% 0.01 1)"] },
+      "blotter": { "role": "neutral", "displayName": "Blotter Paper", "canonical": "#F4F1EF", "tonalRamp": ["oklch(15% 0.004 56)", "oklch(28% 0.004 56)", "oklch(42% 0.004 56)", "oklch(55% 0.004 56)", "oklch(68% 0.004 56)", "oklch(80% 0.004 56)", "oklch(90% 0.004 56)", "oklch(96% 0.004 56.4)"] },
+      "blotter-muted": { "role": "neutral", "displayName": "Muted Blotter", "canonical": "color-mix(in oklab, #F4F1EF 78%, var(--brand-primary, #9E2248))", "tonalRamp": ["oklch(15% 0.02 12)", "oklch(28% 0.03 12)", "oklch(42% 0.04 12)", "oklch(55% 0.045 12)", "oklch(68% 0.045 12)", "oklch(78% 0.042 12)", "oklch(85.2% 0.038 11.7)", "oklch(95% 0.012 12)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The site headline (h1) on the sleeve line; 2.25rem rising to 3rem at md." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles and the foil-stamped lead release title; 1.875rem rising to 2.25rem." },
+      "title": { "displayName": "Title", "purpose": "Release names in the price list; 1.25rem rising to 1.5rem." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, facts, footer; 0.875rem for supporting lines." },
+      "label": { "displayName": "Label", "purpose": "Uppercase spaced capitals for spec-slot terms, nav, categories, promo band and strip text." }
+    },
+    "shadows": [
+      { "name": "lid", "value": "0 -1.5rem 3rem -1.5rem color-mix(in oklab, black 55%, transparent)", "purpose": "Cast upward off the lid frame onto the board." },
+      { "name": "tray", "value": "inset 0 1.5rem 2.5rem -1.5rem color-mix(in oklab, black 70%, transparent), 0 2.5rem 4rem -2rem color-mix(in oklab, black 60%, transparent)", "purpose": "The tray's inner recess plus its drop onto the board." },
+      { "name": "strip", "value": "0 1rem 2rem -0.75rem color-mix(in oklab, black 55%, transparent)", "purpose": "The paper tester strip lifted off the tray." }
+    ],
+    "motion": [
+      { "name": "ease-pour", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The only easing curve: every transition and keyframe." },
+      { "name": "reveal-up", "value": "900ms ease-pour 80ms", "purpose": "Headline unmasks upward on load." },
+      { "name": "fade-up", "value": "800ms ease-pour 260ms", "purpose": "Sleeve-line description fades in." },
+      { "name": "lid-lift", "value": "1100ms ease-pour 420ms", "purpose": "The satin cover lifts off the lead still." },
+      { "name": "still-settle", "value": "2600ms ease-pour 420ms", "purpose": "Lead still settles from 1.12 scale and 0.6 brightness." },
+      { "name": "pour", "value": "900ms ease-pour 800ms", "purpose": "Tray contents rise in from the bottom like liquid." },
+      { "name": "strip-out", "value": "800ms ease-pour 1350ms", "purpose": "Edge tester strip slides out of the tray." },
+      { "name": "glint", "value": "1500ms ease-out 1600ms", "purpose": "One foil glint crosses the lead title." },
+      { "name": "draw-on-view", "value": "scroll-driven, entry 0% to cover 35%", "purpose": "Foil hairlines draw from the left as they enter view." },
+      { "name": "develop-on-view", "value": "scroll-driven, entry 10% to cover 45%", "purpose": "Row stills develop from dark and desaturated." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The Unlock: blotter paper on the satin tray, square, spaced capitals.",
+      "html": "<button class=\"ds-btn-primary\">Unlock for ₹199</button>",
+      "css": ".ds-btn-primary { background: #F4F1EF; color: #330919; font-family: Jost, ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.18em; padding: 14px 28px; border: none; border-radius: 0; cursor: pointer; transition: background 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #E6C5C8; } .ds-btn-primary:focus-visible { outline: 2px solid #F4F1EF; outline-offset: 4px; }"
+    },
+    {
+      "name": "Tester Strip",
+      "kind": "custom",
+      "refersTo": "tester-strip",
+      "description": "The preview link as blotter paper; the accent rises up it on hover or focus.",
+      "html": "<a class=\"ds-strip\" href=\"#\"><span class=\"ds-strip-dip\"></span><span class=\"ds-strip-label\">Try the preview</span><span class=\"ds-strip-time\">0:45</span></a>",
+      "css": ".ds-strip { position: relative; display: flex; align-items: center; justify-content: space-between; overflow: hidden; background: #F4F1EF; color: #330919; padding: 12px 16px; text-decoration: none; font-family: Jost, ui-sans-serif, sans-serif; box-shadow: 0 1rem 2rem -0.75rem rgba(0,0,0,0.55); width: 320px; } .ds-strip-dip { position: absolute; inset: 0; background: #9A2C4E; transform-origin: right; transform: scaleX(0.2); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-strip-label { position: relative; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; transition: color 300ms; } .ds-strip-time { position: relative; font-size: 0.75rem; color: #F4F1EF; font-variant-numeric: tabular-nums; } .ds-strip:hover .ds-strip-dip, .ds-strip:focus-visible .ds-strip-dip { transform: scaleX(1); } .ds-strip:hover .ds-strip-label, .ds-strip:focus-visible .ds-strip-label { color: #F4F1EF; transition-delay: 300ms; } .ds-strip:focus-visible { outline: 2px solid #F4F1EF; outline-offset: 4px; }"
+    },
+    {
+      "name": "Spec Slots",
+      "kind": "custom",
+      "refersTo": "spec-slot",
+      "description": "Quality, Runtime, Price in fixed slots divided by foil hairlines.",
+      "html": "<dl class=\"ds-slots\"><div class=\"ds-slot\"><dt>Quality</dt><dd>4K</dd></div><div class=\"ds-slot\"><dt>Runtime</dt><dd>24:10</dd></div><div class=\"ds-slot\"><dt>Price</dt><dd><b>₹199</b> <s>₹399</s></dd></div></dl>",
+      "css": ".ds-slots { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; background: #330919; border-top: 1px solid rgba(212,176,140,0.3); border-bottom: 1px solid rgba(212,176,140,0.3); width: 360px; } .ds-slot { padding: 12px; } .ds-slot + .ds-slot { border-left: 1px solid rgba(212,176,140,0.3); } .ds-slot dt { font-family: Jost, sans-serif; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: #D4B08C; } .ds-slot dd { margin: 4px 0 0; font-family: Jost, sans-serif; color: #F4F1EF; font-variant-numeric: tabular-nums; } .ds-slot b { font-weight: 500; } .ds-slot s { font-size: 0.75rem; color: rgba(244,241,239,0.6); margin-left: 6px; }"
+    },
+    {
+      "name": "Price-List Row",
+      "kind": "custom",
+      "refersTo": "release-row",
+      "description": "One release on the counter's price list, ruled by a foil hairline.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-still\"></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Velvet Noir</span><span class=\"ds-row-cat\">Studio session</span></span><span class=\"ds-row-cta\">Unlock <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></span></a>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 24px; padding: 20px 12px; background: #5A132B; color: #F4F1EF; text-decoration: none; border-bottom: 1px solid rgba(212,176,140,0.35); transition: background 300ms; width: 560px; } .ds-row-still { width: 144px; aspect-ratio: 16/9; background: #2C0715; border: 1px solid rgba(212,176,140,0.3); flex-shrink: 0; } .ds-row-text { display: flex; flex-direction: column; gap: 4px; flex: 1; } .ds-row-title { font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 1.5rem; line-height: 1.375; transition: color 300ms; } .ds-row-cat, .ds-row-cta { font-family: Jost, sans-serif; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; color: #D4B08C; } .ds-row-cta { display: flex; align-items: center; gap: 8px; transition: color 300ms; } .ds-row-cta svg { transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-row:hover { background: rgba(51,9,25,0.4); } .ds-row:hover .ds-row-title { color: #D4B08C; } .ds-row:hover .ds-row-cta { color: #F4F1EF; } .ds-row:hover .ds-row-cta svg { transform: translateX(4px); } .ds-row:focus-visible { outline: 2px solid #F4F1EF; outline-offset: 4px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "64px top bar ruled in foil: brand name in Bodoni, spaced-capital links underlined in foil.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\">DesireVault</span><span class=\"ds-nav-links\"><span class=\"ds-nav-note\">No account · Instant access</span><a href=\"#\">The collection</a></span></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; background: #821C3C; border-bottom: 1px solid rgba(212,176,140,0.25); width: 640px; } .ds-nav-brand { font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 1.5rem; color: #F4F1EF; } .ds-nav-links { display: flex; gap: 24px; font-family: Jost, sans-serif; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.22em; } .ds-nav-note { color: rgba(244,241,239,0.75); } .ds-nav a { color: #F4F1EF; text-decoration: none; text-underline-offset: 8px; text-decoration-color: #D4B08C; } .ds-nav a:hover { text-decoration-line: underline; } .ds-nav a:focus-visible { outline: 2px solid #F4F1EF; outline-offset: 4px; }"
+    },
+    {
+      "name": "Presentation Box",
+      "kind": "card",
+      "description": "The opened box: lid frame with the still in an ink well over a satin tray holding the foil title.",
+      "html": "<div class=\"ds-box\"><div class=\"ds-box-lid\"><div class=\"ds-box-still\"></div></div><div class=\"ds-box-tray\"><span class=\"ds-box-title\">Velvet Noir</span></div></div>",
+      "css": ".ds-box { width: 480px; } .ds-box-lid { background: #330919; border: 1px solid rgba(212,176,140,0.5); border-bottom: 0; padding: 12px; box-shadow: 0 -1.5rem 3rem -1.5rem rgba(0,0,0,0.55); } .ds-box-still { aspect-ratio: 12/5; background: #2C0715; outline: 1px solid rgba(212,176,140,0.3); } .ds-box-tray { background: #330919; border: 1px solid rgba(212,176,140,0.5); padding: 20px 32px; box-shadow: inset 0 1.5rem 2.5rem -1.5rem rgba(0,0,0,0.7), 0 2.5rem 4rem -2rem rgba(0,0,0,0.6); } .ds-box-title { font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 2.25rem; line-height: 1.25; color: #D4B08C; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Attar Counter",
+    "overview": "The site is a perfumer's counter. The newest release is a sealed flacon in an opened presentation box: a satin cover lifts off its still, the tray below holds the foil-stamped title, fixed spec slots and the unlock, and a paper tester strip pokes out of the tray. Beneath it the whole collection reads as the counter's price list, with each row ruled by a hairline.\n\nEverything is made of box materials: rigid board drenched in the admin's brand crimson, near-black satin tray interiors, rose-brass foil for titles and hairline frames, and cool white blotter paper for the things you can pick up. Corners are square. Depth comes from the box itself (a lid shadow cast upward and a tray recess), not from floating cards. Motion is the box opening once on load, then paper and ink reacting to touch.\n\nEvery reveal, lift and slide uses the pour curve (`cubic-bezier(0.16, 1, 0.3, 1)`); colour and opacity changes use plain 300 to 500ms fades, and the glint eases out. Load choreography runs once: headline reveal (900ms, 80ms delay), description fade (800ms, 260ms), lid lift (1100ms, 420ms), still settle (2600ms, 420ms), tray pour (900ms, 800ms), edge strip slides out (800ms, 1350ms), title glint (1500ms, 1600ms). Scroll motion is CSS scroll-driven only: hairlines draw and stills develop; content never waits on scroll to become visible. Under reduced motion the cover, glint and pointer light are removed and every animation and transition is off.\n\nThe world refuses the dark streaming wall (full-bleed still, gradient, rows of thumbnails) and the cream-daylight luxury default.",
+    "keyCharacteristics": [
+      "Every crimson derives from the admin-editable `--brand-primary` and `--brand-accent`. Only foil and blotter are fixed.",
+      "Bodoni Moda for anything stamped; Jost in spaced capitals for anything printed on a slot.",
+      "Square corners everywhere; hairline foil rules instead of cards.",
+      "The accent appears only on what moves.",
+      "State is shown in material (paper dipping, foil brightening), not in badges."
+    ],
+    "rules": [
+      { "name": "The Brand Drench Rule", "body": "Every crimson is a `color-mix(in oklab, …)` of `--brand-primary` or `--brand-accent` with near-black. Never hard-code a crimson; the admin owns the hue.", "section": "colors" },
+      { "name": "The Accent Moves Rule", "body": "The dip colour appears only on an element in motion (the tester strip). Nothing at rest wears the accent.", "section": "colors" },
+      { "name": "The Stamp and Print Rule", "body": "Bodoni is stamped (headings and titles only); Jost is printed (everything else). Never set body copy in Bodoni or headings in Jost.", "section": "typography" },
+      { "name": "The Tabular Price Rule", "body": "Runtime and price always use tabular numerals.", "section": "typography" },
+      { "name": "The Box Owns the Shadow Rule", "body": "A shadow belongs to a box part (lid, tray, strip). Rows, facts and nav are flat and separated by foil hairlines.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** derive every crimson from `--brand-primary` or `--brand-accent` through `color-mix(in oklab, …)` with near-black.",
+      "**Do** keep Quality, Runtime and Price in the same three slots, in that order, on every release.",
+      "**Do** separate rows and facts with 1px foil hairlines, not containers.",
+      "**Do** use the pour curve for anything that travels, lifts or reveals.",
+      "**Do** give every interactive element the 2px blotter focus outline at 4px offset.",
+      "**Do** show a sealed ink panel with the logo mark and a \"Sealed · 18+\" label when a restricted release has no safe teaser."
+    ],
+    "donts": [
+      "**Don't** round corners, or use pills, cards or badges; state is shown in material.",
+      "**Don't** put the dip accent on anything at rest.",
+      "**Don't** add shadows outside the lid, tray and strip.",
+      "**Don't** set the serif bold or set body text in Bodoni.",
+      "**Don't** build the dark streaming wall (full-bleed still, gradient, rows of thumbnails) or fall back to the cream-daylight luxury look."
+    ]
+  }
+}

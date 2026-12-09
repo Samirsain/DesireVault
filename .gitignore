@@ -30,12 +30,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
+!.env.example
 
-# vercel
-.vercel
+# database & local storage
+/prisma/*.db
+/prisma/*.db-journal
+/storage/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable local working files
+.impeccable/review-dev.log
+.impeccable/hook.cache.json
+.impeccable/sketches/
