@@ -14,6 +14,8 @@ import { VStack } from "@astryxdesign/core/VStack";
 
 export interface SettingsValues {
   brandName: string;
+  bundleName: string;
+  bundlePrice: string;
   bundleTitle: string;
   bundleDescription: string;
   displayedVideoCount: string;
@@ -81,6 +83,19 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
               value={values.telegramUrl}
               onChange={set("telegramUrl")}
               width="100%"
+            />
+            <TextInput
+              label="Bundle name"
+              description="Shown above the offer and in the live purchase activity."
+              value={values.bundleName}
+              onChange={set("bundleName")}
+              width="100%"
+            />
+            <TextInput
+              label="Price"
+              description="Shown next to the buy button, for example ₹499. Leave empty to hide it."
+              value={values.bundlePrice}
+              onChange={set("bundlePrice")}
             />
             <TextInput
               label="Video count"

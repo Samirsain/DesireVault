@@ -14,6 +14,8 @@ async function SettingsContent() {
       <SettingsForm
         initial={{
           brandName: s.brandName,
+          bundleName: s.bundleName,
+          bundlePrice: s.bundlePrice,
           bundleTitle: s.bundleTitle,
           bundleDescription: s.bundleDescription,
           displayedVideoCount: s.displayedVideoCount,

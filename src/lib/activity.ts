@@ -9,13 +9,14 @@ export interface ActivityItem {
 
 export interface ActivityFeed {
   enabled: boolean;
+  bundleName: string;
   items: ActivityItem[];
 }
 
 /** Latest few VERIFIED purchases. Pending and failed orders never appear. */
 export async function getActivity(): Promise<ActivityFeed> {
   const settings = await getSiteSettings();
-  if (!settings.activityPanelEnabled) return { enabled: false, items: [] };
+  if (!settings.activityPanelEnabled) return { enabled: false, bundleName: "", items: [] };
   const rows = await prisma.purchase.findMany({
     where: { status: "VERIFIED", verifiedAt: { not: null } },
     orderBy: { verifiedAt: "desc" },
@@ -24,6 +25,7 @@ export async function getActivity(): Promise<ActivityFeed> {
   });
   return {
     enabled: true,
+    bundleName: settings.bundleName,
     items: rows.map((r) => ({ id: r.id, location: r.location, at: r.verifiedAt!.toISOString() })),
   };
 }

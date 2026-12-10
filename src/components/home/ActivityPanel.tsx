@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import type { ActivityFeed } from "@/lib/activity";
 
-const REFRESH_MS = 30_000;
+// ponytail: polling, not push; switch to Supabase Realtime if purchases must appear instantly.
+const REFRESH_MS = 15_000;
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 function timeAgo(iso: string): string {
@@ -15,7 +16,7 @@ function timeAgo(iso: string): string {
   return rtf.format(Math.round(seconds / 86400), "day");
 }
 
-/** A log of purchases the admin has verified; refreshes every 30 s while the tab is visible. */
+/** A log of purchases the admin has verified; refreshes every 15 s while the tab is visible. */
 export function ActivityPanel({ initial }: { initial: ActivityFeed }) {
   const [feed, setFeed] = useState(initial);
 
@@ -39,12 +40,15 @@ export function ActivityPanel({ initial }: { initial: ActivityFeed }) {
 
   return (
     <aside aria-labelledby="activity-title">
-      <h3 id="activity-title" className="flex items-center gap-2.5 font-display text-xl font-black uppercase font-stretch-condensed">
-        <span className="relative flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-dark/50 motion-reduce:animate-none" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-dark" />
+      <h3 id="activity-title" className="flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-xl font-black uppercase font-stretch-condensed">
+        Live purchase activity
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/10 px-2.5 py-1 font-mono text-xs font-bold tracking-widest text-emerald-700 ring-1 ring-emerald-600/30">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          </span>
+          LIVE
         </span>
-        Live community activity
       </h3>
 
       {feed.items.length === 0 ? (
@@ -58,14 +62,15 @@ export function ActivityPanel({ initial }: { initial: ActivityFeed }) {
               key={item.id}
               className="border-t border-dark/20 py-3 animate-in fade-in slide-in-from-top-1 duration-500 motion-reduce:animate-none"
             >
-              <span className="block text-base font-semibold">
-                {item.location
-                  ? `A customer from ${item.location} purchased the bundle.`
-                  : "A new bundle purchase was completed."}
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-base font-semibold">{feed.bundleName}</span>
+                <time dateTime={item.at} suppressHydrationWarning className="shrink-0 font-mono text-xs text-dark/70">
+                  {timeAgo(item.at)}
+                </time>
               </span>
-              <time dateTime={item.at} suppressHydrationWarning className="font-mono text-xs text-dark/70">
-                {timeAgo(item.at)}
-              </time>
+              <span className="block text-sm text-dark/70">
+                {item.location ? `Purchased by a customer from ${item.location}` : "Purchase confirmed"}
+              </span>
             </li>
           ))}
         </ol>
