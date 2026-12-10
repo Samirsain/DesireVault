@@ -1,30 +1,42 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/settings";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
+import { AdminVideosClient } from "@/components/admin/AdminVideosClient";
 
-async function AdminDashboardContent() {
+async function VideosContent() {
   await connection();
-  if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
-  }
-  const settings = await getSiteSettings();
-
+  await requireAdmin();
+  const [settings, videos] = await Promise.all([
+    getSiteSettings(),
+    prisma.video.findMany({ orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }] }),
+  ]);
   return (
-    <AdminShell brandName={settings.brandName} logoUrl={settings.logoUrl}>
-      <AdminDashboardClient currency={settings.currency} />
+    <AdminShell brandName={settings.brandName}>
+      <AdminVideosClient
+        initial={videos.map((v) => ({
+          id: v.id,
+          title: v.title,
+          sourceUrl: v.sourceUrl,
+          sourceType: v.sourceType,
+          thumbnailUrl: v.thumbnailUrl,
+          durationSeconds: v.durationSeconds,
+          isActive: v.isActive,
+          isFeatured: v.isFeatured,
+          homeSlot: v.homeSlot,
+          displayOrder: v.displayOrder,
+        }))}
+      />
     </AdminShell>
   );
 }
 
-export default function AdminDashboardPage() {
+export default function AdminVideosPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen p-8 animate-pulse" />}>
-      <AdminDashboardContent />
+    <Suspense fallback={null}>
+      <VideosContent />
     </Suspense>
   );
 }
-

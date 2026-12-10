@@ -9,9 +9,6 @@ const nextConfig: NextConfig = {
       {
         pathname: "/brand/**",
       },
-      {
-        pathname: "/api/media/**",
-      },
     ],
     remotePatterns: [
       {

@@ -2,30 +2,37 @@
 version: 1
 slug: "src-app-page-tsx"
 primary_target: "src/app/page.tsx"
-related_targets: ["src/components/home/CatalogShowcase.tsx"]
+related_targets: ["src/components/home/Showcase.tsx"]
 ---
 
-# Landing page (/) surface brief
+# Homepage (/) surface brief
 
-Scope: home page at `/` (src/app/page.tsx → src/components/home/CatalogShowcase.tsx). Visitor mode: Persuade.
+Scope: public homepage `src/app/page.tsx` and `src/components/home/*`, including the 18+ gate. Visitor mode: Persuade.
 
-Audience and job: adult buyers in India and abroad, mostly on phones and often late at night, who arrive from a link. The job is to spotlight the newest release, then let the visitor browse the rest of the collection.
-Action: Unlock (go to /watch/[slug]) or sample the preview.
-Proof: only true facts (no account, instant access, protected streaming, quality tiers taken from real releases). No invented counts, timers or reviews.
-Constraints: admin-owned copy (headline, description, promo banner, footer, terms, support email) and admin-owned brand colors; restricted thumbnails never public; light on phones. User rejects: cheap tube-site look, pushy sales tricks, cold/corporate, heavy on phones.
+Audience and job: adults (18+), mostly on phones in India, who arrive from a link. They watch free previews, then tap through to Telegram to buy the bundle.
+Action: play a preview, then "GET {count} VIDEOS NOW" to the admin's Telegram link.
+Proof: the previews themselves, and only admin-verified purchases in the live activity. No fake counts, timers or claims.
+Constraints from the PRD and user: dark background; no gradients; must not look AI-generated or templated; featured 16:9 player with four cards (two columns on mobile, four on desktop); everything admin-editable; light on phones.
 
 ## Direction contract
 
-THESIS: The vault is a perfumer's counter. Each release is a sealed flacon in its presentation box: the preview is the tester strip and the unlock is the bottle. It refuses the dark streaming wall (full-bleed still, gradient, rows of thumbnails) and the cream-daylight luxury default.
+THESIS: The homepage is a photographer's contact sheet. Every preview is a numbered frame on one strip of film; the frame you pick is printed big. It refuses the glowing dark-streaming template (neon accents, gradients, glass) and the generic thumbnail grid.
 
-OWN-WORLD: Rigid box board drenched in the admin brand crimson (mixed deeper), satin tray interiors in near-black crimson, rose-brass foil for titles and hairline frames, cool-white paper blotter strips, and the accent only on what moves (the dipped strip, the unlock hover). Display type is Bodoni Moda, foil-stamped. Jost in spaced capitals sets spec slots and labels. Corners are square: no pills, no cards, no badges.
+OWN-WORLD: Darkroom black ground (#0D0C0B) and a jet-black film strip with real sprocket holes. Frame numbers and durations are printed in film-edge amber (#E8B23A) in Geist Mono, which here means measurement, not costume. The print sits on matte cream paper (#EDE6D8) with a white border, and a white grease-pencil circle marks the frame being picked. Darkroom-red (#D8432B) is rationed to the buy button only. Archivo, condensed, sets the headings like film-box type. All fills are flat: no gradients, glows or blur.
 
-STORY: The visitor meets the newest release presented in an opened box and reads quality, runtime and price in fixed slots. They believe it is premium and private (no account, instant, protected), then press Unlock, try the tester strip, or browse the price list of the whole collection.
+STORY: The visitor meets the featured preview already playing as the big print. They see the other numbered frames on the strip, tap one to print it, then read the bundle "label" (count, what is included, Telegram) and tap the red button.
 
-FIRST VIEWPORT: Board-crimson ground. A slim top bar holds the logo tile and brand name on the left, with "No account · Instant access" and a collection link on the right. A sleeve line comes next: the site headline (h1, Bodoni) with the description beside it. The opened box sits centred at about 920px: the lid holds the newest still at roughly 2.2:1 in a foil frame, tilted back. The satin tray below carries the foil-stamped release title, the Quality | Runtime | Price slots, and a blotter-white Unlock on the right. A tester strip pokes out of the tray's right edge. The price list's top edge shows below the fold.
+FIRST VIEWPORT: A slim top bar holds the logo, an amber "18+" and a "Get the bundle" link. The print (the 16:9 player on cream paper with its border) sits centred at about 1000px, with a caption under it: amber "FR 01" and the title. Below it, the black film strip holds four frames, each with its edge-printed number and duration, and the sprockets run top and bottom. On mobile the strip shows 2 by 2 frames and the whole set stays near the top.
 
-FORM: The Attar Counter, assigned candidate 7 of 7 on my ordered list; seed:4ef3840406655af4. Raises: accent only on what moves (Rietveld); fixed spec slots (seven-segment); whole collection present under the spotlight (cathode); state shown in material, not badges (chromatophore); one image band with copy set tight (Posada). Signature: the box opens on load (lid swings from closed to its resting tilt while the tray contents rise like liquid, then one foil glint crosses the title). Tester strip hover/focus: the strip slides out as accent rises up the paper. Price-list rows rise into place as they enter view (CSS scroll-driven). Reduced motion: no rotation or travel, only brief opacity.
+FORM: The Darkroom Contact Sheet, assigned candidate 4 of my 7 (order: video library, late-night channel guide, single-screen cinema, darkroom contact sheet, hotel key card, painted film poster, Telegram chat); seed:94b55aa3003cd45e. Raises:
+- Darkness at rest, only the playing frame lit (plankton).
+- Red rationed to the one action (agit-train).
+- A frame number identifies each video everywhere (football kit).
+- States are honest and invert, with no glow (HyperCard).
+- One line, the film strip, organises the page (curved crease).
+
+Signature: hovering or focusing a frame draws a white grease-pencil circle around it; choosing it re-develops the print (cream paper fades to the image). Motion grammar: develop, never slide or glow. Reduced motion skips both.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-Unresolved: whether releases come from one studio or many creators (copy claims neither).
+Unresolved: whether content comes from one studio or many creators (copy claims neither).

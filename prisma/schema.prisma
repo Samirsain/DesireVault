@@ -3,125 +3,62 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
+// Homepage + purchase-section settings, edited from the admin panel.
+// "{count}" in text fields is replaced with displayedVideoCount.
 model SiteSettings {
   id                     String   @id @default("default")
   brandName              String   @default("DesireVault")
-  logoUrl                String   @default("/brand/logo-full.png")
-  logoMarkUrl            String   @default("/brand/logo-mark.png")
-  primaryColor           String   @default("#9E2248")
-  secondaryColor         String   @default("#EDE8DF")
-  accentColor            String   @default("#C83A65")
-  defaultHeadline        String   @default("Unlock the Complete Experience")
-  defaultDescription     String   @default("Get instant access to exclusive premium content. Watch in high quality and enjoy uninterrupted playback.")
-  defaultCtaText         String   @default("UNLOCK FULL VIDEO NOW")
-  globalPromoBanner      String?  @default("LIMITED-TIME SPECIAL OFFER — INSTANT PRIVATE ACCESS")
-  defaultPreviewSeconds  Int      @default(30)
-  socialProofEnabled     Boolean  @default(true)
-  socialProofMode        String   @default("VERIFIED_ONLY") // VERIFIED_ONLY | VERIFIED_OR_DEMO
-  socialProofIntervalSec Int      @default(14)
-  currency               String   @default("INR") // INR | USD
-  footerText             String   @default("© 2026 DesireVault. Private Digital Content Delivery.")
-  supportEmail           String   @default("concierge@desirevault.local")
-  termsNote              String   @default("Instant digital delivery. Zero account registration required.")
-  paymentGatewayMode     String   @default("SANDBOX") // SANDBOX | RAZORPAY
-  ageVerificationMode    String   @default("DOB_ATTESTATION") // DOB_ATTESTATION | STRICT_DOB_ID_HOOK
+  bundleTitle            String   @default("UNLOCK {count} PREMIUM VIDEOS")
+  bundleDescription      String   @default("Get access to our exclusive premium video collection.")
+  displayedVideoCount    String   @default("25,000+")
+  bundleBenefits         String   @default("{count} video collection\nExclusive premium content\nTelegram-based access\nMobile-friendly access")
+  purchaseButtonText     String   @default("GET {count} VIDEOS NOW")
+  telegramUrl            String   @default("")
+  purchaseSectionEnabled Boolean  @default(true)
+  activityPanelEnabled   Boolean  @default(true)
   updatedAt              DateTime @updatedAt
 }
 
 model Video {
-  id                   String           @id @default(cuid())
-  slug                 String           @unique
-  title                String
-  eyebrow              String           @default("EXCLUSIVE PREMIUM CONTENT")
-  headline             String?
-  description          String
-  ctaText              String?
-  promoBanner          String?
-  originalPricePaise   Int
-  discountedPricePaise Int
-  currency             String           @default("INR")
-  durationSeconds      Int
-  quality              String           @default("FULL_HD") // HD | FULL_HD | 4K
-  category             String
-  tags                 String           @default("[]") // JSON string[]
-  thumbnailKey         String
-  safeTeaserKey        String?
-  previewClipKey       String?
-  previewDurationSec   Int              @default(30)
-  fullVideoKey         String
-  fullVideoMime        String           @default("video/mp4")
-  fullVideoSizeBytes   Int              @default(0)
-  isAdultRestricted    Boolean          @default(false)
-  contentAdvisory      String?
-  isEnabled            Boolean          @default(true)
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
-  transactions         Transaction[]
-  analyticsEvents      AnalyticsEvent[]
+  id              String   @id @default(cuid())
+  title           String
+  description     String?
+  sourceUrl       String
+  sourceType      String // MP4 | YOUTUBE | VIMEO
+  thumbnailUrl    String?
+  durationSeconds Int?
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  homeSlot        Int?     @unique // 1-4: position among the four homepage cards
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  @@index([isEnabled, createdAt])
+  @@index([isActive, displayOrder])
 }
 
-model Transaction {
-  id                String    @id @default(cuid())
-  orderNumber       String    @unique
-  videoId           String?
-  video             Video?    @relation(fields: [videoId], references: [id], onDelete: SetNull)
-  videoTitleSnap    String
-  videoSlugSnap     String
-  amountPaise       Int
-  currency          String    @default("INR")
-  status            String    @default("PENDING") // PENDING | PAID | FAILED | EXPIRED
-  paymentMethod     String    @default("UPI") // UPI | CARD | NETBANKING | WALLET | RAZORPAY
-  provider          String    @default("SANDBOX") // SANDBOX | RAZORPAY
-  providerOrderId   String?   @unique
-  providerPaymentId String?   @unique
-  buyerEmail        String?
-  buyerLabel        String?   // Non-PII region/label e.g. "Verified Viewer"
-  accessTokenHash   String?   @unique
-  accessExpiresAt   DateTime?
-  visitorSessionId  String?
-  failureReason     String?
-  verifiedAt        DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+// Bundle purchases confirmed by the admin (Telegram handles the payment itself).
+// Only VERIFIED rows ever appear in the public live-activity feed.
+model Purchase {
+  id         String    @id @default(cuid())
+  orderRef   String?   @unique
+  status     String    @default("PENDING") // PENDING | VERIFIED | FAILED
+  location   String? // broad city/region, only when reliably known
+  note       String? // admin-only
+  createdAt  DateTime  @default(now())
+  verifiedAt DateTime?
 
-  @@index([videoId, status, createdAt])
   @@index([status, verifiedAt])
-  @@index([visitorSessionId, videoId, status])
 }
 
-model AnalyticsEvent {
-  id               String   @id @default(cuid())
-  videoId          String?
-  video            Video?   @relation(fields: [videoId], references: [id], onDelete: SetNull)
-  eventType        String   // PAGE_VIEW | PREVIEW_PLAY | BUY_NOW_CLICK | CHECKOUT_OPEN | AGE_VERIFIED | AGE_REJECTED | UNLOCK_STREAM
-  visitorSessionId String
-  referrer         String?
-  userAgent        String?
-  createdAt        DateTime @default(now())
-
-  @@index([videoId, eventType, createdAt])
-  @@index([eventType, createdAt])
-  @@index([visitorSessionId, videoId, eventType])
+// Failed admin logins per client, for rate limiting.
+model LoginAttempt {
+  key         String   @id
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
 }
-
-model UploadSession {
-  id             String   @id @default(cuid())
-  kind           String   // VIDEO | PREVIEW | THUMBNAIL | TEASER | LOGO
-  filename       String
-  mimeType       String
-  totalSize      Int
-  totalChunks    Int
-  receivedChunks Int      @default(0)
-  storageKey     String
-  status         String   @default("INIT") // INIT | UPLOADING | COMPLETED
-  createdAt      DateTime @default(now())
-  expiresAt      DateTime
-}
-

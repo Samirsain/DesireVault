@@ -3,15 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  BarChart3,
-  ExternalLink,
-  Film,
-  LogOut,
-  Menu,
-  PlusCircle,
-  Settings,
-} from "lucide-react";
+import { ExternalLink, Film, LogOut, Menu, PlusCircle, Settings, ShoppingBag } from "lucide-react";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -29,10 +21,10 @@ interface AdminShellProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Sales Analytics", icon: BarChart3 },
-  { href: "/admin/videos", label: "Video Vault", icon: Film },
-  { href: "/admin/videos/new", label: "Upload Video", icon: PlusCircle },
-  { href: "/admin/settings", label: "Customization", icon: Settings },
+  { href: "/admin", label: "Videos", icon: Film },
+  { href: "/admin/videos/new", label: "Add video", icon: PlusCircle },
+  { href: "/admin/purchases", label: "Purchases", icon: ShoppingBag },
+  { href: "/admin/settings", label: "Homepage & bundle", icon: Settings },
 ];
 
 export function AdminShell({ children, brandName = "DesireVault", logoUrl }: AdminShellProps) {
@@ -47,15 +39,12 @@ export function AdminShell({ children, brandName = "DesireVault", logoUrl }: Adm
   }
 
   function isNavSelected(href: string) {
-    if (href === "/admin") return pathname === "/admin";
-    if (href === "/admin/videos") {
-      return pathname.startsWith("/admin/videos") && pathname !== "/admin/videos/new";
-    }
+    if (href === "/admin") return pathname === "/admin" || pathname.endsWith("/edit");
     return pathname === href;
   }
 
   const navItems = (
-    <SideNavSection title="Studio">
+    <SideNavSection title="Manage">
       {NAV_ITEMS.map((item) => (
         <SideNavItem
           key={item.href}
@@ -76,7 +65,7 @@ export function AdminShell({ children, brandName = "DesireVault", logoUrl }: Adm
         <VStack gap={1}>
           <DesireLogo brandName={brandName} logoUrl={logoUrl} href="/admin" />
           <Text size="sm" color="accent" weight="semibold">
-            CREATOR ADMIN STUDIO
+            ADMIN PANEL
           </Text>
         </VStack>
       }
@@ -87,7 +76,7 @@ export function AdminShell({ children, brandName = "DesireVault", logoUrl }: Adm
             size="sm"
             width="100%"
             icon={<ExternalLink className="size-3.5" />}
-            label="Open Storefront"
+            label="View site"
             href="/"
             target="_blank"
           />
@@ -129,7 +118,7 @@ export function AdminShell({ children, brandName = "DesireVault", logoUrl }: Adm
             variant="secondary"
             size="sm"
             icon={<ExternalLink className="size-3.5" />}
-            label="Storefront"
+            label="View site"
             href="/"
             target="_blank"
           />
@@ -149,7 +138,7 @@ export function AdminShell({ children, brandName = "DesireVault", logoUrl }: Adm
     <MobileNav
       isOpen={mobileOpen}
       onOpenChange={setMobileOpen}
-      label="Studio Navigation"
+      label="Admin navigation"
       header={<DesireLogo brandName={brandName} logoUrl={logoUrl} href="/admin" compact />}
     >
       {sideNavNode}

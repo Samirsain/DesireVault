@@ -19,6 +19,7 @@ function LoginFormInner() {
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next") || "/admin";
 
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,11 +32,11 @@ function LoginFormInner() {
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Invalid credentials");
+        setError(data.error || "Incorrect email or password.");
         return;
       }
       router.push(nextPath.startsWith("/admin") ? nextPath : "/admin");
@@ -53,7 +54,7 @@ function LoginFormInner() {
         <VStack gap={2} hAlign="center">
           <DesireLogo href="/" />
           <Text size="sm" color="accent" weight="semibold">
-            STUDIO COMMAND CENTER
+            ADMIN PANEL
           </Text>
         </VStack>
 
@@ -62,10 +63,10 @@ function LoginFormInner() {
             <VStack gap={5}>
               <VStack gap={1}>
                 <Heading level={1} type="display-3">
-                  Administrator Access
+                  Sign in
                 </Heading>
                 <Text size="sm" color="secondary">
-                  Manage releases, inspect verified revenue analytics, and customize landing pages.
+                  Manage videos, the bundle offer and verified purchases.
                 </Text>
               </VStack>
 
@@ -74,13 +75,20 @@ function LoginFormInner() {
               )}
 
               <TextInput
+                type="email"
+                label="Email"
+                value={email}
+                onChange={setEmail}
+                isRequired
+                hasAutoFocus
+                width="100%"
+              />
+              <TextInput
                 type="password"
-                label="Admin Password"
-                placeholder="Enter admin password"
+                label="Password"
                 value={password}
                 onChange={setPassword}
                 isRequired
-                hasAutoFocus
                 width="100%"
               />
 
@@ -90,13 +98,13 @@ function LoginFormInner() {
                 size="lg"
                 width="100%"
                 isLoading={loading}
-                label={loading ? "Signing In..." : "Enter Admin Studio"}
+                label={loading ? "Signing in…" : "Sign in"}
               />
 
               <HStack gap={2} hAlign="center" vAlign="center">
                 <ShieldCheck className="size-3.5 text-emerald-400" />
                 <Text size="sm" color="secondary">
-                  Protected via HMAC-SHA256 HTTP-only session
+                  Secure session · 5 attempts per 15 minutes
                 </Text>
               </HStack>
             </VStack>
@@ -109,7 +117,7 @@ function LoginFormInner() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<Center minHeight="100vh"><Text color="secondary">Loading studio...</Text></Center>}>
+    <Suspense fallback={<Center minHeight="100vh"><Text color="secondary">Loading…</Text></Center>}>
       <LoginFormInner />
     </Suspense>
   );

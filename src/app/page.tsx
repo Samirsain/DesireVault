@@ -1,99 +1,91 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Bodoni_Moda, Jost } from "next/font/google";
-import { Theme } from "@astryxdesign/core/theme";
-import { attarTheme } from "@/themes/attar/attar.js";
-import "@/themes/attar/attar.css";
-import { parseTags } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
+import { Archivo } from "next/font/google";
+import { getActivity } from "@/lib/activity";
+import { isAgeVerified } from "@/lib/auth";
+import { getHomeVideos } from "@/lib/home-videos";
 import { getSiteSettings } from "@/lib/settings";
-import { CatalogShowcase } from "@/components/home/CatalogShowcase";
+import { AgeGate } from "@/components/home/AgeGate";
+import { BundleSection } from "@/components/home/BundleSection";
+import { Showcase } from "@/components/home/Showcase";
 
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
-  subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
-const jost = Jost({
-  variable: "--font-jost",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-async function HomeCatalogContent() {
+async function HomeContent() {
   await connection();
-  const [settings, videos] = await Promise.all([
-    getSiteSettings(),
-    prisma.video.findMany({
-      where: { isEnabled: true },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const [settings, adult] = await Promise.all([getSiteSettings(), isAgeVerified()]);
+  if (!adult) return <AgeGate brandName={settings.brandName} />;
 
-  // Never expose restricted 18+ thumbnails publicly on catalog
-  const safeVideos = videos.map((v) => ({
-    id: v.id,
-    slug: v.slug,
-    title: v.title,
-    description: v.description,
-    promoBanner: v.promoBanner,
-    originalPricePaise: v.originalPricePaise,
-    discountedPricePaise: v.discountedPricePaise,
-    currency: v.currency,
-    durationSeconds: v.durationSeconds,
-    quality: v.quality,
-    category: v.category,
-    tags: parseTags(v.tags),
-    hasPreview: Boolean(v.previewClipKey),
-    previewDurationSec: v.previewDurationSec,
-    publicImageUrl: v.isAdultRestricted
-      ? v.safeTeaserKey
-        ? `/api/media/public/${v.safeTeaserKey}`
-        : null
-      : `/api/media/public/${v.thumbnailKey}`,
-    isAdultRestricted: v.isAdultRestricted,
-  }));
+  const [videos, activity] = await Promise.all([getHomeVideos(), getActivity()]);
+  const showBundle = settings.purchaseSectionEnabled;
 
   return (
-    <CatalogShowcase
-      videos={safeVideos}
-      settings={{
-        brandName: settings.brandName,
-        defaultHeadline: settings.defaultHeadline,
-        defaultDescription: settings.defaultDescription,
-        globalPromoBanner: settings.globalPromoBanner,
-        footerText: settings.footerText,
-        supportEmail: settings.supportEmail,
-        termsNote: settings.termsNote,
-      }}
-    />
+    <>
+      <header className="sticky top-0 z-30 border-b border-rule bg-dark">
+        <nav aria-label="Primary" className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
+          <a href="#" className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper">
+            <Image src="/brand/logo-mark.png" alt="" width={30} height={28} priority />
+            <span className="font-display text-lg font-bold text-paper">{settings.brandName}</span>
+          </a>
+          <span className="flex items-center gap-3">
+            <span className="font-mono text-xs font-semibold text-edge">18+</span>
+            {showBundle && (
+              <a
+                href="#bundle"
+                className="border border-paper/40 px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-paper hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+              >
+                Get the bundle
+              </a>
+            )}
+          </span>
+        </nav>
+      </header>
+
+      <section className="px-4 pt-4 pb-16 sm:px-6 sm:pt-6 sm:pb-24">
+        <Showcase videos={videos} />
+        {showBundle && (
+          <BundleSection
+            title={settings.bundleTitle}
+            description={settings.bundleDescription}
+            count={settings.displayedVideoCount}
+            benefits={settings.bundleBenefits}
+            buttonText={settings.purchaseButtonText}
+            telegramUrl={settings.telegramUrl}
+            activity={activity}
+          />
+        )}
+      </section>
+
+      <footer className="border-t border-rule px-4 py-8 text-sm text-ash sm:px-6">
+        <section className="mx-auto flex max-w-5xl flex-col gap-1 sm:flex-row sm:justify-between">
+          <p className="text-ash">Adults only (18+). All content is intended for viewers aged 18 and over.</p>
+          <p className="font-mono text-xs text-edge">© {new Date().getFullYear()} {settings.brandName}</p>
+        </section>
+      </footer>
+    </>
   );
 }
 
-function CounterLoading() {
+function HomeLoading() {
   return (
-    <section
-      aria-busy="true"
-      aria-label="Loading the collection"
-      className="min-h-screen bg-board px-4 pt-28"
-    >
-      <span className="mx-auto block aspect-video w-full max-w-3xl animate-pulse bg-satin motion-reduce:animate-none" />
-      <span className="mx-auto block h-44 w-full max-w-3xl border-t border-foil/40 bg-satin/70" />
+    <section aria-busy="true" aria-label="Loading" className="mx-auto max-w-5xl px-4 pt-20 sm:px-6">
+      <span className="block aspect-video animate-pulse bg-dark-2 motion-reduce:animate-none" />
+      <span className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="block aspect-video animate-pulse bg-dark-2 motion-reduce:animate-none" />
+        ))}
+      </span>
     </section>
   );
 }
 
 export default function HomePage() {
   return (
-    <main className={`${bodoni.variable} ${jost.variable} flex flex-1 flex-col`}>
-      <Theme theme={attarTheme} mode="light">
-        <Suspense fallback={<CounterLoading />}>
-          <HomeCatalogContent />
-        </Suspense>
-      </Theme>
+    <main className={`${archivo.variable} vault-home min-h-screen bg-dark font-body text-paper`}>
+      <Suspense fallback={<HomeLoading />}>
+        <HomeContent />
+      </Suspense>
     </main>
   );
 }
