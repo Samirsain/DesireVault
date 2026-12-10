@@ -14,15 +14,19 @@ const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: 
 
 async function HomeContent() {
   await connection();
-  const [settings, adult] = await Promise.all([getSiteSettings(), isAgeVerified()]);
-  if (!adult) return <AgeGate brandName={settings.brandName} />;
-
-  const [videos, activity] = await Promise.all([getHomeVideos(), getActivity()]);
+  const [settings, adult, videos, activity] = await Promise.all([
+    getSiteSettings(),
+    isAgeVerified(),
+    getHomeVideos(),
+    getActivity(),
+  ]);
   const showBundle = settings.purchaseSectionEnabled;
+  // Until the visitor confirms 18+, the page shows behind the age dialog but takes no clicks or focus.
+  const locked = !adult;
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-rule bg-dark">
+      <header inert={locked} className="sticky top-0 z-30 border-b border-rule bg-dark">
         <nav aria-label="Primary" className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
           <a href="#" className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper">
             <Image src="/brand/logo-mark.png" alt="" width={30} height={28} priority />
@@ -33,7 +37,7 @@ async function HomeContent() {
             {showBundle && (
               <a
                 href="#bundle"
-                className="border border-paper/40 px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-paper hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+                className="rounded-lg border border-paper/40 px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-paper hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
               >
                 Get the bundle
               </a>
@@ -42,10 +46,12 @@ async function HomeContent() {
         </nav>
       </header>
 
-      <section className="px-4 pt-4 pb-16 sm:px-6 sm:pt-6 sm:pb-24">
-        <Showcase videos={videos} />
+      <section inert={locked} className="px-4 pt-4 pb-16 sm:px-6 sm:pt-6 sm:pb-24">
+        <Showcase videos={videos} telegramUrl={showBundle ? settings.telegramUrl : ""} />
         {showBundle && (
           <BundleSection
+            name={settings.bundleName}
+            price={settings.bundlePrice}
             title={settings.bundleTitle}
             description={settings.bundleDescription}
             count={settings.displayedVideoCount}
@@ -57,12 +63,14 @@ async function HomeContent() {
         )}
       </section>
 
-      <footer className="border-t border-rule px-4 py-8 text-sm text-ash sm:px-6">
+      <footer inert={locked} className="border-t border-rule px-4 py-8 text-sm text-ash sm:px-6">
         <section className="mx-auto flex max-w-5xl flex-col gap-1 sm:flex-row sm:justify-between">
           <p className="text-ash">Adults only (18+). All content is intended for viewers aged 18 and over.</p>
           <p className="font-mono text-xs text-edge">© {new Date().getFullYear()} {settings.brandName}</p>
         </section>
       </footer>
+
+      {locked && <AgeGate brandName={settings.brandName} />}
     </>
   );
 }

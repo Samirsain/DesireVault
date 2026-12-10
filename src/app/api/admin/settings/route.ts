@@ -6,6 +6,8 @@ import { getSiteSettings, isTelegramUrl } from "@/lib/settings";
 
 const SettingsSchema = z.object({
   brandName: z.string().trim().min(1).max(60),
+  bundleName: z.string().trim().min(1).max(80),
+  bundlePrice: z.string().trim().max(30),
   bundleTitle: z.string().trim().min(1).max(120),
   bundleDescription: z.string().trim().max(600),
   displayedVideoCount: z.string().trim().min(1).max(20),

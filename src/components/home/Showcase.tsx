@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { Send } from "lucide-react";
 import type { HomeVideo } from "@/lib/home-videos";
 import { formatDuration } from "@/lib/video-source";
-import { VideoPlayer } from "@/components/home/VideoPlayer";
+import { useInViewPlayback, VideoPlayer } from "@/components/home/VideoPlayer";
 
 const fr = (n: number) => String(n).padStart(2, "0");
 
@@ -27,11 +28,40 @@ function PencilCircle() {
   );
 }
 
+/** Marks every card as a preview, not the full video. Sits top-left, clear of the player controls. */
+function DemoBadge() {
+  return (
+    <span className="pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded-full bg-linear-to-r from-edge to-stamp px-2 py-0.5 font-mono text-xs leading-none font-black tracking-widest text-dark shadow-md shadow-stamp/50 ring-1 ring-paper/40 sm:top-3 sm:left-3">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-dark" />
+      DEMO
+    </span>
+  );
+}
+
+/** A card's own muted, looping clip. Nothing downloads until the card scrolls into view. */
+function PreviewClip({ video }: { video: HomeVideo }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useInViewPlayback(ref);
+  return (
+    <video
+      ref={ref}
+      src={video.playUrl!}
+      poster={video.posterUrl ?? undefined}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full object-cover brightness-90 transition duration-300 group-hover:brightness-100 group-focus-visible:brightness-100 motion-reduce:transition-none"
+    />
+  );
+}
+
 /**
  * The contact sheet: the chosen frame is printed big (the player), the other numbered
  * frames sit on one film strip. Choosing a frame swaps it into the print.
  */
-export function Showcase({ videos }: { videos: HomeVideo[] }) {
+export function Showcase({ videos, telegramUrl }: { videos: HomeVideo[]; telegramUrl: string }) {
   const [order, setOrder] = useState(videos);
   const printRef = useRef<HTMLElement>(null);
   const [current, ...frames] = order;
@@ -39,8 +69,8 @@ export function Showcase({ videos }: { videos: HomeVideo[] }) {
   if (!current) {
     return (
       <section className="mx-auto w-full max-w-5xl">
-        <span className="block bg-paper p-2 sm:p-3">
-          <span className="flex aspect-video flex-col items-center justify-center gap-2 bg-dark-2 px-6 text-center">
+        <span className="block rounded-2xl bg-paper p-2 sm:p-3">
+          <span className="flex aspect-video rounded-xl flex-col items-center justify-center gap-2 bg-dark-2 px-6 text-center">
             <span className="font-display text-xl font-bold text-paper font-stretch-condensed uppercase sm:text-3xl">
               The next roll is being developed
             </span>
@@ -65,8 +95,9 @@ export function Showcase({ videos }: { videos: HomeVideo[] }) {
   return (
     <section aria-label="Video previews" className="mx-auto w-full max-w-5xl">
       <figure ref={printRef} className="scroll-mt-20">
-        <span className="block bg-paper p-1.5 sm:p-3">
-          <span className="relative block aspect-video overflow-hidden bg-film">
+        <span className="block rounded-2xl bg-paper p-1.5 sm:p-3">
+          <span className="relative block aspect-video overflow-hidden rounded-xl bg-film">
+            <DemoBadge />
             <span key={current.id} className="absolute inset-0">
               <VideoPlayer video={current} />
             </span>
@@ -89,6 +120,20 @@ export function Showcase({ videos }: { videos: HomeVideo[] }) {
             </span>
           )}
         </figcaption>
+        {telegramUrl && (
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href={telegramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-stamp px-5 font-display text-base font-black tracking-wide text-dark uppercase font-stretch-condensed shadow-lg shadow-stamp/30 transition duration-200 hover:bg-paper active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper motion-reduce:transition-none"
+            >
+              <Send aria-hidden="true" className="size-4" />
+              Buy on Telegram
+            </a>
+            <span className="text-sm text-ash">To purchase this video bundle, continue on Telegram.</span>
+          </p>
+        )}
       </figure>
 
       {frames.length > 0 && (
@@ -102,9 +147,12 @@ export function Showcase({ videos }: { videos: HomeVideo[] }) {
                   aria-label={`Play frame ${fr(video.frame)}: ${video.title}`}
                   className="group block w-full text-left focus-visible:outline-none"
                 >
-                  <span className="relative block">
-                    <span className="relative block aspect-video overflow-hidden bg-dark-2">
-                      {video.posterUrl ? (
+                  <span className="relative block transition-transform duration-300 ease-out-expo group-hover:-translate-y-1 group-active:scale-95 motion-reduce:transform-none motion-reduce:transition-none">
+                    <span className="relative block aspect-video overflow-hidden rounded-xl bg-dark-2 shadow-lg shadow-black/40">
+                      <DemoBadge />
+                      {video.type === "MP4" && video.playUrl ? (
+                        <PreviewClip video={video} />
+                      ) : video.posterUrl ? (
                         <Image
                           src={video.posterUrl}
                           alt=""

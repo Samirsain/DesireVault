@@ -13,11 +13,13 @@ datasource db {
 model SiteSettings {
   id                     String   @id @default("default")
   brandName              String   @default("DesireVault")
+  bundleName             String   @default("Premium Video Bundle")
+  bundlePrice            String   @default("") // free text, e.g. "₹499"; hidden when empty
   bundleTitle            String   @default("UNLOCK {count} PREMIUM VIDEOS")
   bundleDescription      String   @default("Get access to our exclusive premium video collection.")
   displayedVideoCount    String   @default("25,000+")
   bundleBenefits         String   @default("{count} video collection\nExclusive premium content\nTelegram-based access\nMobile-friendly access")
-  purchaseButtonText     String   @default("GET {count} VIDEOS NOW")
+  purchaseButtonText     String   @default("BUY ON TELEGRAM")
   telegramUrl            String   @default("")
   purchaseSectionEnabled Boolean  @default(true)
   activityPanelEnabled   Boolean  @default(true)

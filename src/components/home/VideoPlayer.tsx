@@ -1,25 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Play, TriangleAlert } from "lucide-react";
 import type { HomeVideo } from "@/lib/home-videos";
 import { embedSrc } from "@/lib/video-source";
 
 /**
- * Plays one video. Only the selected video is mounted, so nothing else downloads.
- * Direct files try muted autoplay and fall back to a play button when the browser blocks it.
- * YouTube / Vimeo get muted autoplay through their own players, which show their own play control.
+ * Muted autoplay that follows the viewport: a video plays while half of it is on screen and pauses
+ * when it leaves, so off-screen videos stop downloading. A video the visitor paused stays paused.
+ * Returns whether the browser blocked autoplay (iOS Low Power Mode, data saver).
  */
-export function VideoPlayer({ video }: { video: HomeVideo }) {
-  const ref = useRef<HTMLVideoElement>(null);
+export function useInViewPlayback(ref: RefObject<HTMLVideoElement | null>) {
   const [blocked, setBlocked] = useState(false);
-  const [failed, setFailed] = useState(video.playUrl === null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    el.play().catch(() => setBlocked(true));
-  }, []);
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let resume = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (resume) el.play().catch((err) => err?.name === "NotAllowedError" && setBlocked(true));
+        } else {
+          resume = !el.paused;
+          el.pause();
+        }
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+
+  return [blocked, setBlocked] as const;
+}
+
+/**
+ * The big player. Direct files autoplay muted and loop, with native controls for sound and pause;
+ * if the browser blocks autoplay a play button appears instead.
+ * YouTube / Vimeo get muted autoplay through their own players, which show their own controls.
+ */
+export function VideoPlayer({ video }: { video: HomeVideo }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [blocked, setBlocked] = useInViewPlayback(ref);
+  const [failed, setFailed] = useState(video.playUrl === null);
 
   if (failed || !video.type || !video.playUrl) {
     return (
@@ -32,6 +56,7 @@ export function VideoPlayer({ video }: { video: HomeVideo }) {
   }
 
   if (video.type !== "MP4") {
+    // ponytail: embeds keep playing off screen; pausing them needs each player's postMessage API.
     return (
       <iframe
         src={embedSrc(video.type, video.playUrl, true)}
@@ -52,7 +77,7 @@ export function VideoPlayer({ video }: { video: HomeVideo }) {
         poster={video.posterUrl ?? undefined}
         controls
         muted
-        autoPlay
+        loop
         playsInline
         preload="metadata"
         onPlay={() => setBlocked(false)}

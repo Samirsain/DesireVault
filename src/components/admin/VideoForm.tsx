@@ -39,6 +39,8 @@ export function VideoForm({ initial }: { initial?: VideoFormValues }) {
   const [isActive, setIsActive] = useState(initial?.isActive ?? true);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,38 @@ export function VideoForm({ initial }: { initial?: VideoFormValues }) {
     } else {
       toast.error(data?.error || "Upload failed");
       setFile(null);
+    }
+  }
+
+  // The file goes from the browser straight to Supabase Storage; the server only signs the upload.
+  async function uploadVideo(next: File | File[] | null) {
+    const picked = Array.isArray(next) ? next[0] ?? null : next;
+    setVideoFile(picked);
+    if (!picked) return;
+    setUploadingVideo(true);
+    try {
+      const res = await fetch("/api/admin/video-upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: picked.type }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not start the upload.");
+      const put = await fetch(data.uploadUrl, { method: "PUT", headers: { "Content-Type": picked.type }, body: picked });
+      if (!put.ok) {
+        throw new Error(
+          put.status === 413
+            ? "This video is larger than your storage plan allows (50 MB on the Supabase free plan). Upload a shorter or compressed preview."
+            : "The video could not be uploaded. Try again."
+        );
+      }
+      setSourceUrl(data.publicUrl);
+      toast.success("Video uploaded. Save to publish it.");
+    } catch (err) {
+      toast.error((err as Error).message);
+      setVideoFile(null);
+    } finally {
+      setUploadingVideo(false);
     }
   }
 
@@ -113,7 +147,7 @@ export function VideoForm({ initial }: { initial?: VideoFormValues }) {
             <TextInput
               type="url"
               label="Video link"
-              description="A direct video file (.mp4, .webm), a YouTube link or a Vimeo link."
+              description="Upload a preview file below, or paste a direct video file (.mp4, .webm), YouTube or Vimeo link."
               placeholder="https://…"
               value={sourceUrl}
               onChange={setSourceUrl}
@@ -126,6 +160,15 @@ export function VideoForm({ initial }: { initial?: VideoFormValues }) {
                     : { type: "error", message: source.error }
                   : undefined
               }
+            />
+            <FileInput
+              label="Upload preview video"
+              description="MP4, WebM or MOV. Keep previews short: they autoplay on the homepage."
+              accept="video/mp4,video/webm,video/quicktime,video/x-m4v"
+              value={videoFile}
+              onChange={uploadVideo}
+              isLoading={uploadingVideo}
+              isDisabled={uploadingVideo}
             />
             <TextInput
               label="Length (optional)"
@@ -179,7 +222,14 @@ export function VideoForm({ initial }: { initial?: VideoFormValues }) {
         </Card>
 
         <HStack gap={3}>
-          <Button type="submit" variant="primary" size="lg" isLoading={saving} label={editing ? "Save changes" : "Add video"} />
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            isLoading={saving}
+            isDisabled={uploading || uploadingVideo}
+            label={editing ? "Save changes" : "Add video"}
+          />
           <Button as={Link} href="/admin" variant="secondary" size="lg" label="Cancel" />
         </HStack>
       </VStack>
